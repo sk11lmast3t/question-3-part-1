@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RADAR // Intelligence Command Center</title>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.2.0",
+    "react-dom": "https://esm.sh/react-dom@18.2.0",
+    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+    "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime",
+    "recharts": "https://esm.sh/recharts@2.12.7?external=react,react-dom",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/"
+  }
+}
+</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-matte: #0B0F19;
+      --risk-red: #EF4444;
+      --signal-green: #10B981;
+      --intel-blue: #3B82F6;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0B0F19 0%, #1a1f3a 50%, #0f0f25 100%);
+      background-attachment: fixed;
+      color: #94A3B8;
+      overflow: hidden;
+      scroll-behavior: smooth;
+    }
+
+    * {
+      scroll-behavior: smooth;
+      scrollbar-width: auto;
+      scrollbar-color: #3B82F6 rgba(15, 23, 42, 1);
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbar - Global */
+    ::-webkit-scrollbar { 
+      width: 16px; 
+      height: 16px; 
+    }
+    
+    ::-webkit-scrollbar-track { 
+      background: rgba(15, 23, 42, 1);
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb { 
+      background: linear-gradient(180deg, #3B82F6 0%, #06B6D4 50%, #10B981 100%);
+      border-radius: 10px;
+      box-shadow: inset 0 0 10px rgba(59, 130, 246, 0.8), 0 0 15px rgba(59, 130, 246, 0.5);
+      min-height: 50px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover { 
+      background: linear-gradient(180deg, #60A5FA 0%, #22D3EE 50%, #34D399 100%);
+      box-shadow: inset 0 0 15px rgba(59, 130, 246, 1), 0 0 25px rgba(59, 130, 246, 0.8);
+    }
+    
+    ::-webkit-scrollbar-button { display: none; }
+    ::-webkit-scrollbar-corner { background: rgba(15, 23, 42, 1); }
+
+    /* Tactical Glow Animations */
+    @keyframes pulse-risk {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.3); box-shadow: 0 0 10px rgba(239, 68, 68, 0.1), 0 0 20px rgba(239, 68, 68, 0.05); }
+      50% { border-color: rgba(239, 68, 68, 0.8); box-shadow: 0 0 25px rgba(239, 68, 68, 0.4), 0 0 40px rgba(239, 68, 68, 0.15); }
+    }
+
+    @keyframes glow-positive {
+      0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.3), 0 0 15px rgba(34, 197, 94, 0.15); border-color: rgba(16, 185, 129, 0.3); }
+      50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.6), 0 0 35px rgba(34, 197, 94, 0.3); border-color: rgba(16, 185, 129, 0.7); }
+    }
+
+    @keyframes glow-negative {
+      0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.3), 0 0 15px rgba(248, 113, 113, 0.15); border-color: rgba(239, 68, 68, 0.3); }
+      50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.6), 0 0 40px rgba(248, 113, 113, 0.3); border-color: rgba(239, 68, 68, 0.8); }
+    }
+
+    @keyframes glow-neutral {
+      0%, 100% { box-shadow: 0 0 8px rgba(148, 163, 184, 0.2), 0 0 15px rgba(203, 213, 225, 0.1); border-color: rgba(148, 163, 184, 0.2); }
+      50% { box-shadow: 0 0 20px rgba(148, 163, 184, 0.4), 0 0 35px rgba(203, 213, 225, 0.2); border-color: rgba(148, 163, 184, 0.5); }
+    }
+
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+
+    @keyframes skeleton-shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(59, 130, 246, 0.1) 50%, rgba(255,255,255,0.03) 75%);
+      background-size: 200% 100%;
+      animation: skeleton-shimmer 1.5s infinite;
+      border-radius: 4px;
+    }
+
+    .scroll-smooth {
+      scroll-behavior: smooth !important;
+    }
+
+    .animate-pulse-risk { animation: pulse-risk 2s infinite ease-in-out; }
+    .animate-glow-positive { animation: glow-positive 3s infinite ease-in-out; }
+    .animate-glow-negative { animation: glow-negative 1.5s infinite ease-in-out; }
+    .animate-glow-neutral { animation: glow-neutral 4s infinite ease-in-out; }
+
+    .severity-beam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      transition: all 0.3s ease;
+    }
+
+    .glass-panel {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 27, 75, 0.5) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(59, 130, 246, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.3s ease;
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(59, 130, 246, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 20px rgba(59, 130, 246, 0.1);
+    }
+
+    .grid-overlay {
+      background-image: radial-gradient(rgba(59, 130, 246, 0.08) 1px, transparent 1.5px);
+      background-size: 32px 32px;
+    }
+
+    .crt-overlay::before {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: 
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%), 
+        linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 200, 100, 0.02), rgba(100, 150, 255, 0.02));
+      z-index: 2;
+      pointer-events: none;
+      background-size: 100% 2px, 3px 100%;
+    }
+
+    /* Gradient Header Style */
+    .gradient-header {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    /* Gradient Panel Variants */
+    .gradient-panel-positive {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(34, 197, 94, 0.08) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .gradient-panel-negative {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(248, 113, 113, 0.08) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .gradient-panel-neutral {
+      background: linear-gradient(135deg, rgba(148, 163, 184, 0.12) 0%, rgba(203, 213, 225, 0.06) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .gradient-button {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(16, 185, 129, 0.1) 100%);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .gradient-button:hover {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.4) 0%, rgba(16, 185, 129, 0.2) 100%);
+      border-color: rgba(59, 130, 246, 0.6);
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+    }
+  </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="crt-overlay">
+  <div id="root" class="h-screen w-screen overflow-hidden grid-overlay"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
